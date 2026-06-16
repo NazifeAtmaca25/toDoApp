@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_datetime_picker_plus/flutter_datetime_picker_plus.dart';
+import 'package:todo_app/data/local_storage.dart';
+import 'package:todo_app/main.dart';
 import 'package:todo_app/model/task_model.dart';
 import 'package:todo_app/widget/task_list_items.dart';
 
@@ -11,13 +13,16 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
-  late List<TaskModel> allTasks;
+  late List<TaskModel> _allTasks;
+  late LocalStorage _localStorage;
 
   @override
   void initState() {
     super.initState();
-    allTasks = <TaskModel>[];
-    allTasks.add(TaskModel.create(task: "deneme", createdTime: DateTime.now()));
+    _localStorage=locator<LocalStorage>();
+    _getAllTaskFromDb();
+    _allTasks = <TaskModel>[];
+    _allTasks.add(TaskModel.create(task: "deneme", createdTime: DateTime.now()));
   }
 
   @override
@@ -43,11 +48,11 @@ class _HomePageState extends State<HomePage> {
         ],
       ),
 
-      body: allTasks.isNotEmpty
+      body: _allTasks.isNotEmpty
           ? ListView.builder(
-              itemCount: allTasks.length,
+              itemCount: _allTasks.length,
               itemBuilder: (context, index) {
-                var oAnkiTask = allTasks[index];
+                var oAnkiTask = _allTasks[index];
                 return Dismissible(
                   key: Key(oAnkiTask.id),
                   background: Container(
@@ -66,8 +71,9 @@ class _HomePageState extends State<HomePage> {
                       ],
                     ),
                   ),
-                  onDismissed: (direction) {
-                    allTasks.removeAt(index);
+                  onDismissed: (direction) async {
+                    _allTasks.removeAt(index);
+                    await _localStorage.deleteTask(task: oAnkiTask);
                     setState(() {});
                   },
                   child: TaskListItems(taskModel: oAnkiTask)
@@ -101,12 +107,13 @@ class _HomePageState extends State<HomePage> {
                   DatePicker.showTimePicker(
                     context,
                     showSecondsColumn: false,
-                    onConfirm: (time) {
+                    onConfirm: (time) async {
                       var yeniEklenecekGorev = TaskModel.create(
                         task: value,
                         createdTime: time,
                       );
-                      allTasks.add(yeniEklenecekGorev);
+                      _allTasks.add(yeniEklenecekGorev);
+                      await _localStorage.addTask(task: yeniEklenecekGorev);
                       setState(() {});
                     },
                   );
@@ -117,5 +124,12 @@ class _HomePageState extends State<HomePage> {
         );
       },
     );
+  }
+
+  void _getAllTaskFromDb() async{
+    _allTasks=await _localStorage.getAllTask();
+    setState(() {
+
+    });
   }
 }

@@ -1,8 +1,15 @@
+import 'package:hive/hive.dart';
 import 'package:uuid/uuid.dart';
-class TaskModel {
+part 'task_model.g.dart';
+@HiveType(typeId: 1)
+class TaskModel extends HiveObject{
+  @HiveField(0)
   final String id;
+  @HiveType(typeId: 1)
   String task;
+  @HiveType(typeId: 2)
   final DateTime createdTime;
+  @HiveType(typeId: 3)
   bool isDone;
 
   TaskModel({required this.id, required this.task, required this.createdTime, required this.isDone});

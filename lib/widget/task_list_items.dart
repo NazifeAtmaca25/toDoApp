@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:todo_app/data/local_storage.dart';
+import 'package:todo_app/main.dart';
 
 import '../model/task_model.dart';
 
@@ -14,6 +16,13 @@ class TaskListItems extends StatefulWidget {
 
 class _TaskListItemsState extends State<TaskListItems> {
   final TextEditingController _taskController=TextEditingController();
+  late LocalStorage _localStorage;
+
+  @override
+  void initState() {
+    super.initState();
+    _localStorage=locator<LocalStorage>();
+  }
   @override
   Widget build(BuildContext context) {
     _taskController.text=widget.taskModel.task;
@@ -30,9 +39,11 @@ class _TaskListItemsState extends State<TaskListItems> {
       ),
       child: ListTile(
         leading: GestureDetector(
-          onTap: () {
+          onTap: () async {
+            widget.taskModel.isDone = !widget.taskModel.isDone;
+            await _localStorage.updateTask(task: widget.taskModel);
             setState(() {
-              widget.taskModel.isDone = !widget.taskModel.isDone;
+
             });
           },
           child: Container(
@@ -53,9 +64,10 @@ class _TaskListItemsState extends State<TaskListItems> {
           maxLines: null,//uzunluğunun ne kadar olacağını bilemediğimiz zaman kullanabiliriz.
           textInputAction: TextInputAction.done,
           decoration: InputDecoration(border: InputBorder.none),
-          onSubmitted: (value){
+          onSubmitted: (value) async {
             if(value.length>3){
               widget.taskModel.task=value;
+              await _localStorage.updateTask(task: widget.taskModel);
               setState(() {
               });
             }
