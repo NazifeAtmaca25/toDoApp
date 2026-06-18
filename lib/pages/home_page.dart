@@ -1,9 +1,13 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_datetime_picker_plus/flutter_datetime_picker_plus.dart';
 import 'package:todo_app/data/local_storage.dart';
+import 'package:todo_app/helper/translation_helper.dart';
 import 'package:todo_app/main.dart';
 import 'package:todo_app/model/task_model.dart';
 import 'package:todo_app/widget/task_list_items.dart';
+
+import '../widget/custom_search_delegate.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -32,19 +36,21 @@ class _HomePageState extends State<HomePage> {
       appBar: AppBar(
         title: GestureDetector(
           onTap: () {
-            _showAddTaskSheet(context);
+            _showAddTaskSheet();
           },
-          child: Text("Bugün ne yapacaksınız"),
+          child: Text("title").tr(),
         ),
         centerTitle: false,
         actions: [
           IconButton(
             onPressed: () {
-              _showAddTaskSheet(context);
+              _showAddTaskSheet();
             },
             icon: Icon(Icons.add),
           ),
-          IconButton(onPressed: () {}, icon: Icon(Icons.search)),
+          IconButton(onPressed: () {
+            _showSearchPage();
+          }, icon: Icon(Icons.search)),
         ],
       ),
 
@@ -80,11 +86,11 @@ class _HomePageState extends State<HomePage> {
                 );
               },
             )
-          : Center(child: Text("Yeni bir görev ekleyin")),
+          : Center(child: Text("empty_task_list").tr()),
     );
   }
 
-  Future<dynamic> _showAddTaskSheet(BuildContext context) {
+  Future<dynamic> _showAddTaskSheet() {
     return showModalBottomSheet(
       context: context,
       builder: (BuildContext context) {
@@ -98,7 +104,7 @@ class _HomePageState extends State<HomePage> {
               autofocus: true,
               style: TextStyle(fontSize: 20),
               decoration: InputDecoration(
-                hintText: "Görev giriniz",
+                hintText: "add_task".tr(),
                 border: InputBorder.none,
               ),
               onSubmitted: (value) {
@@ -106,6 +112,7 @@ class _HomePageState extends State<HomePage> {
                 if (value.length > 3) {
                   DatePicker.showTimePicker(
                     context,
+                    locale: TranslationHelper.getDeviceLanguage(context),
                     showSecondsColumn: false,
                     onConfirm: (time) async {
                       var yeniEklenecekGorev = TaskModel.create(
@@ -132,4 +139,11 @@ class _HomePageState extends State<HomePage> {
 
     });
   }
+
+  Future<void> _showSearchPage() async {
+    await showSearch(context: context, delegate: CustomSearchDelegate(allTask: _allTasks));
+    //Shows a full screen search page and returns the search result selected by the user when the page is closed.
+    _getAllTaskFromDb();
+  }
 }
+
